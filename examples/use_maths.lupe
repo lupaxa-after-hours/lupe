@@ -1,0 +1,3 @@
+import "maths.lupe"
+
+print maths.add(10, maths.ANSWER)

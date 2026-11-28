@@ -1,0 +1,73 @@
+/* Pager under a tutorial card. Prev stays left, Next stays right. */
+
+.md-typeset .lupaxa-tutorial-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--lupaxa-spacing-md);
+  margin: 0;
+}
+
+.md-typeset .lupaxa-tutorial-pager p {
+  margin: 0;
+}
+
+.md-typeset .lupaxa-tutorial-pager p:has(> a.lupaxa-tutorial-pager__prev.lupaxa-tutorial-pager__label) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.md-typeset .lupaxa-tutorial-pager p:has(> a.lupaxa-tutorial-pager__prev.lupaxa-tutorial-pager__title) {
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 0.2rem;
+}
+
+.md-typeset .lupaxa-tutorial-pager p:has(> a.lupaxa-tutorial-pager__next.lupaxa-tutorial-pager__label) {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+
+.md-typeset .lupaxa-tutorial-pager p:has(> a.lupaxa-tutorial-pager__next.lupaxa-tutorial-pager__title) {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 0.2rem;
+  text-align: right;
+}
+
+.md-typeset .lupaxa-tutorial-pager__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.md-typeset .lupaxa-tutorial-pager__label .twemoji {
+  height: 1em;
+  width: 1em;
+}
+
+.md-typeset .lupaxa-tutorial-pager__title {
+  color: var(--lupaxa-light-blue);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.md-typeset .lupaxa-tutorial-pager__label:hover,
+.md-typeset .lupaxa-tutorial-pager__label:focus,
+.md-typeset .lupaxa-tutorial-pager__label:active {
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+}
+
+.md-typeset .lupaxa-tutorial-pager__title:hover,
+.md-typeset .lupaxa-tutorial-pager__title:focus,
+.md-typeset .lupaxa-tutorial-pager__title:active {
+  color: var(--lupaxa-light-blue);
+  text-decoration: none;
+}

@@ -1,0 +1,28 @@
+# Fibonacci sequence generator
+
+const LIMIT = 10
+
+function fibonacci(count)
+    let result = []
+    let a = 0
+    let b = 1
+
+    for i = 1 to count
+        append(result, a)
+
+        let next_value = a + b
+        a = b
+        b = next_value
+    end
+
+    return result
+end
+
+print "Lupe Fibonacci Generator"
+print "------------------------"
+
+let numbers = fibonacci(LIMIT)
+
+for number in numbers
+    print number
+end
