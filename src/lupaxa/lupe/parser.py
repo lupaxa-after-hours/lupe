@@ -238,9 +238,9 @@ class Parser:
         if not self._check(TokenKind.STRING):
             self._error("Expected a string literal after 'import'")
         path = self._advance()
-        if isinstance(path.literal, str):
-            return ImportStmt(start.line, start.column, path.literal)
-        self._error("Expected a string literal after 'import'", token=path)
+        if not isinstance(path.literal, str):
+            self._error("Expected a string literal after 'import'", token=path)
+        return ImportStmt(start.line, start.column, path.literal)
 
     def _assignment_or_expression(self) -> Stmt:
         expr = self._expression()

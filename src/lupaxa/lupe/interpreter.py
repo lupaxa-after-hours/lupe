@@ -251,7 +251,7 @@ class Interpreter:
             try:
                 self._block(statement.body)
             except ContinueSignal:
-                pass
+                pass  # The counter below still advances. continue would skip it.
             except BreakSignal:
                 return
             current += step
@@ -475,7 +475,7 @@ class Interpreter:
             return self._compare_numbers(op, left, right)
         if isinstance(left, str) and isinstance(right, str):
             return self._compare_text(op, left, right)
-        self.fail("TypeError", f"Cannot compare {type_name(left)} and {type_name(right)}", node)
+        return self.fail("TypeError", f"Cannot compare {type_name(left)} and {type_name(right)}", node)
 
     def _compare_numbers(self, op: TokenKind, left: int | float, right: int | float) -> bool:
         if op is TokenKind.GREATER:
