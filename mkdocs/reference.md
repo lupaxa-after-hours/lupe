@@ -136,6 +136,24 @@ unless the table says the failure is a value error.
 | `exit(code)`    | Stop the process with an integer status           |
 | `args()`        | Arguments after the file name, or after `--`      |
 
+### Files
+
+`open` returns a file value. `type` reports `file`, and `print` shows the
+word `file`. A relative path uses the process working directory.
+
+| Function           | Behaviour                                                      |
+| ------------------ | -------------------------------------------------------------- |
+| `open(path, mode)` | Open a UTF-8 text file. Mode is `read`, `write`, or `append`   |
+| `read(file)`       | Remainder of a file opened for reading, or `""` at the end     |
+| `read_line(file)`  | Next line without the terminator, or `null` at the end         |
+| `write(file, text)`| Write text, flush it, and return `null`                        |
+| `close(file)`      | Close the file and return `null`                               |
+
+`"write"` creates or truncates. `"append"` keeps existing bytes and writes
+at the end. `"read"` requires the file to exist. Reading a file opened for
+writing, writing a file opened for reading, and using a closed file are IO
+errors. An empty path or an unknown mode is a value error.
+
 ## Command-line Interface
 
 | Command                    | Result                                      |
@@ -178,11 +196,12 @@ Parentheses do not appear in the tree; they only change how expressions nest.
 | Key error        | A dictionary key is missing               |
 | Argument error   | A call has the wrong number of arguments  |
 | Import error     | A module cannot be loaded                 |
+| IO error         | A file cannot be opened, read, or written |
 | Runtime error    | Any other execution failure               |
 
 The names printed by the interpreter are `LexicalError`, `SyntaxError`,
 `NameError`, `TypeError`, `ValueError`, `ArithmeticError`, `IndexError`,
-`KeyError`, `ArgumentError`, `ImportError`, and `RuntimeError`.
+`KeyError`, `ArgumentError`, `ImportError`, `IOError`, and `RuntimeError`.
 
 ```text
 TypeError: Cannot add string and integer
@@ -213,7 +232,7 @@ Python's `eval` or `exec`.
 | Parser           | Build a syntax tree with recursive descent                   |
 | Syntax tree      | Statements and expressions the interpreter can walk          |
 | Interpreter      | Execute the tree                                             |
-| Values           | Python objects with Lupe type rules, including booleans      |
+| Values           | Python objects with Lupe type rules, including files         |
 | Environments     | Globals for a module, and a local environment per call       |
 | Built-ins        | The fixed function set, protected from redeclaration         |
 | Modules          | Load each resolved file once and keep its own globals        |

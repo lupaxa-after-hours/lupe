@@ -464,6 +464,8 @@ class Interpreter:
         right = self.evaluate(expr.right)
         op = expr.operator
         if op in {TokenKind.EQUAL_EQUAL, TokenKind.BANG_EQUAL}:
+            if type_name(left) == "file" or type_name(right) == "file":
+                self.fail("TypeError", f"Cannot compare {type_name(left)} and {type_name(right)}", expr)
             same = values_equal(left, right)
             return same if op is TokenKind.EQUAL_EQUAL else not same
         if op in {TokenKind.GREATER, TokenKind.LESS, TokenKind.GREATER_EQUAL, TokenKind.LESS_EQUAL}:
@@ -603,6 +605,7 @@ class Interpreter:
             stdin=self.runtime.stdin,
             stdout=self.runtime.stdout,
             args=self.runtime.args,
+            files=self.runtime.files,
         )
         return invoke(name, arguments, context)
 

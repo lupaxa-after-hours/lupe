@@ -1,6 +1,6 @@
 """Interactive Lupe session.
 
-The session keeps variables, functions, and imported modules between lines.
+The session keeps variables, functions, imported modules, and open files between lines.
 A trailing expression prints its value. Errors are reported and the session
 continues. ``exit(code)`` ends the session.
 """
@@ -12,6 +12,7 @@ from typing import TextIO
 
 from lupaxa.lupe.engine import parse_source, start_interpreter
 from lupaxa.lupe.errors import LupeError
+from lupaxa.lupe.interpreter import Interpreter
 from lupaxa.lupe.source import source_from_text
 from lupaxa.lupe.version import get_version
 
@@ -28,6 +29,14 @@ def run_repl(stdin: TextIO, stdout: TextIO, stderr: TextIO) -> int:
     stdout.write(f"Lupe {get_version()}\n")
     stdout.write("Interactive interpreter\n\n")
     interpreter = start_interpreter(source_from_text("", filename="<repl>", directory=Path.cwd()), stdin=stdin, stdout=stdout)
+    try:
+        return _session(interpreter, stdin, stdout, stderr)
+    finally:
+        interpreter.runtime.close_open_files()
+
+
+def _session(interpreter: Interpreter, stdin: TextIO, stdout: TextIO, stderr: TextIO) -> int:
+    """Read submissions until end of input. Open files stay open between lines."""
     buffer = ""
     while True:
         stdout.write(">>> " if buffer == "" else "... ")

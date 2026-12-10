@@ -8,9 +8,11 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import NoReturn, TextIO
 
 from lupaxa.lupe.errors import LupeError, TraceFrame
+from lupaxa.lupe.files import LupeFile
 from lupaxa.lupe.values import format_value, is_int, is_number, type_name, values_equal
 
 BUILTIN_NAMES: frozenset[str] = frozenset(
@@ -43,6 +45,11 @@ BUILTIN_NAMES: frozenset[str] = frozenset(
         "input",
         "exit",
         "args",
+        "open",
+        "read",
+        "read_line",
+        "write",
+        "close",
     }
 )
 
@@ -60,12 +67,13 @@ class CallSite:
 
 @dataclass
 class BuiltinContext:
-    """Streams and arguments a built-in may use."""
+    """Streams, arguments, and open files a built-in may use."""
 
     site: CallSite
     stdin: TextIO
     stdout: TextIO
     args: list[str]
+    files: list[LupeFile]
 
 
 def invoke(name: str, args: list[object], context: BuiltinContext) -> object:
@@ -407,6 +415,69 @@ def _builtin_args(args: list[object], context: BuiltinContext) -> object:
     return list(context.args)
 
 
+def _builtin_open(args: list[object], context: BuiltinContext) -> object:
+    path = args[0]
+    mode = args[1]
+    _expect_type(context, path, "open() path", lambda item: isinstance(item, str), "a string")
+    _expect_type(context, mode, "open() mode", lambda item: isinstance(item, str), "a string")
+    if not isinstance(path, str) or not isinstance(mode, str):
+        return None
+    if path == "":
+        _fail(context, "ValueError", "open() path must not be empty")
+    if mode not in {"read", "write", "append"}:
+        _fail(context, "ValueError", f"Unknown file mode {mode!r}")
+    python_mode = {"read": "r", "write": "w", "append": "a"}[mode]
+    try:
+        handle = Path(path).open(python_mode, encoding="utf-8")  # noqa: SIM115  The caller closes this file.
+    except OSError as exc:
+        detail = exc.strerror or "cannot open file"
+        _fail(context, "IOError", f"Cannot open {path!r}: {detail}")
+    opened = LupeFile(path, mode, handle)
+    context.files.append(opened)
+    return opened
+
+
+def _builtin_read(args: list[object], context: BuiltinContext) -> object:
+    return _file_call(context, args[0], "read", lambda item: item.read())
+
+
+def _builtin_read_line(args: list[object], context: BuiltinContext) -> object:
+    return _file_call(context, args[0], "read_line", lambda item: item.read_line())
+
+
+def _builtin_write(args: list[object], context: BuiltinContext) -> object:
+    file = args[0]
+    text = args[1]
+    _expect_file(context, file, "write")
+    _expect_type(context, text, "write() text", lambda item: isinstance(item, str), "a string")
+    if not isinstance(file, LupeFile) or not isinstance(text, str):
+        return None
+    try:
+        file.write(text)
+    except OSError as exc:
+        _fail(context, "IOError", str(exc))
+    return None
+
+
+def _builtin_close(args: list[object], context: BuiltinContext) -> object:
+    return _file_call(context, args[0], "close", lambda item: item.close())
+
+
+def _file_call(context: BuiltinContext, file: object, name: str, action: Callable[[LupeFile], object]) -> object:
+    _expect_file(context, file, name)
+    if not isinstance(file, LupeFile):
+        return None
+    try:
+        return action(file)
+    except OSError as exc:
+        _fail(context, "IOError", str(exc))
+    return None
+
+
+def _expect_file(context: BuiltinContext, file: object, name: str) -> None:
+    _expect_type(context, file, f"{name}() file", lambda item: isinstance(item, LupeFile), "a file")
+
+
 _ARITY: dict[str, int] = {
     "int": 1,
     "float": 1,
@@ -436,6 +507,11 @@ _ARITY: dict[str, int] = {
     "input": 1,
     "exit": 1,
     "args": 0,
+    "open": 2,
+    "read": 1,
+    "read_line": 1,
+    "write": 2,
+    "close": 1,
 }
 
 _HANDLERS: dict[str, Callable[[list[object], BuiltinContext], object]] = {
@@ -467,4 +543,9 @@ _HANDLERS: dict[str, Callable[[list[object], BuiltinContext], object]] = {
     "input": _builtin_input,
     "exit": _builtin_exit,
     "args": _builtin_args,
+    "open": _builtin_open,
+    "read": _builtin_read,
+    "read_line": _builtin_read_line,
+    "write": _builtin_write,
+    "close": _builtin_close,
 }

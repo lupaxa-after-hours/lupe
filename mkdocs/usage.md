@@ -12,15 +12,16 @@ continues with letters, digits, and underscores. It cannot be a keyword.
 
 ## Values
 
-| Type       | Example     |
-| ---------- | ----------- |
-| Integer    | `42`        |
-| Float      | `3.14`      |
-| String     | `"Hello"`   |
-| Boolean    | `true`      |
-| Null       | `null`      |
-| List       | `[1, 2, 3]` |
-| Dictionary | `{"a": 1}`  |
+| Type       | Example                     |
+| ---------- | --------------------------- |
+| Integer    | `42`                        |
+| Float      | `3.14`                      |
+| String     | `"Hello"`                   |
+| Boolean    | `true`                      |
+| Null       | `null`                      |
+| List       | `[1, 2, 3]`                 |
+| Dictionary | `{"a": 1}`                  |
+| File       | `open("notes.txt", "read")` |
 
 Integers grow with the host's memory. Floats are double-precision.
 Strings are immutable and may use `\n`, `\t`, `\r`, `\\`, `\"`, and `\'`.
@@ -39,7 +40,7 @@ operand when the left operand already decides the result. Comparisons do
 not chain: `1 < x < 5` is a syntax error. Ordered comparison is allowed
 for two numbers or two strings. `==` compares numbers numerically, so
 `1 == 1.0` is true. A boolean is not a number, so `true == 1` is false.
-Lists and dictionaries compare by value.
+Lists and dictionaries compare by value. Comparing a file is a type error.
 
 ## Names
 
@@ -190,5 +191,34 @@ print "Result:", 42
 ```
 
 `input(prompt)` writes the prompt and returns one line without the newline.
+`print` and `input` stay on the process standard streams. The shell can
+redirect those when it starts Lupe.
+
+## Files
+
+`open(path, mode)` returns a file. `path` is a string. A relative path uses
+the process working directory. `mode` is
+`"read"`, `"write"`, or `"append"`. `"write"` creates the file or replaces
+what is there. `"append"` creates a missing file and adds text at the end.
+`"read"` requires the file to exist.
+
+```lupe
+let notes = open("notes.txt", "write")
+write(notes, "Hello\n")
+close(notes)
+
+let notes = open("notes.txt", "read")
+let line = read_line(notes)
+close(notes)
+```
+
+`read(file)` returns the rest of a file opened for reading, including
+newline characters. `read_line(file)` returns the next line without its
+terminator, and `null` after the last line. `write(file, text)` writes the
+string it is given and flushes it. `close(file)` closes the file. Assigning
+a file shares it, so closing one name closes the other.
+
+A file opened for writing cannot be read, and a file opened for reading
+cannot be written. Using a closed file is an IO error. Text is UTF-8.
 
 </div>

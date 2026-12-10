@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import TextIO
 
 from lupaxa.lupe.errors import TraceFrame
+from lupaxa.lupe.files import LupeFile
 
 
 @dataclass
@@ -19,6 +20,12 @@ class Runtime:
     trace: list[TraceFrame] = field(default_factory=list)
     depth: int = 0
     loader: object | None = None
+    files: list[LupeFile] = field(default_factory=list)
+
+    def close_open_files(self) -> None:
+        """Close files still open at the end of a script or REPL session."""
+        for item in self.files:
+            item.close_quietly()
 
 
 # The interpreter enforces this limit on Lupe function calls, not on Python frames.

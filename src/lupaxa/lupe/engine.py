@@ -71,7 +71,10 @@ def execute_source(
 ) -> None:
     """Parse and execute a source file."""
     interpreter = start_interpreter(source, args=args, stdin=stdin, stdout=stdout)
-    interpreter.execute(parse_source(source))
+    try:
+        interpreter.execute(parse_source(source))
+    finally:
+        interpreter.runtime.close_open_files()
 
 
 def execute_text(

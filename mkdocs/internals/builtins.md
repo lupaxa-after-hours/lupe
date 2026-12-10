@@ -25,6 +25,12 @@ of the script arguments, so a script can `append` to the result without
 changing the next call. `exit` raises the host `SystemExit` with the given
 integer. The command-line entry point turns that into the process status.
 
+`open`, `read`, `read_line`, `write`, and `close` are builtins for the same
+reason. A file is a value, not a statement, so the grammar stays fixed and
+`print` keeps writing to standard output. The runtime remembers each open
+file and closes any that remain when a script or REPL session ends. An
+explicit `close` still reports an IO error.
+
 The full list of names and their results is in the
 [Reference](../reference.md).
 

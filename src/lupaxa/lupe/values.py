@@ -9,6 +9,8 @@ from __future__ import annotations
 import math
 from typing import TypeGuard
 
+from lupaxa.lupe.files import LupeFile
+
 
 def is_int(value: object) -> TypeGuard[int]:
     """Return True for a Lupe integer. Booleans are not integers."""
@@ -41,6 +43,8 @@ def type_name(value: object) -> str:
         return "list"
     if isinstance(value, dict):
         return "dictionary"
+    if isinstance(value, LupeFile):
+        return "file"
     return "value"
 
 
@@ -84,6 +88,8 @@ def _format(value: object, *, quote_strings: bool) -> str:
     if isinstance(value, dict):
         parts = [f"{_format(key, quote_strings=True)}: {_format(item, quote_strings=True)}" for key, item in value.items()]
         return "{" + ", ".join(parts) + "}"
+    if isinstance(value, LupeFile):
+        return "file"
     return str(value)
 
 

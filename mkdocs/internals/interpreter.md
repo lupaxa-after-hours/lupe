@@ -12,6 +12,8 @@ An integer is a Python `int`, which already has arbitrary precision. A float
 is a Python `float`. Booleans are checked before integers, because Python's
 `bool` is a subclass of `int`. A Lupe boolean is never treated as `0` or `1`
 unless the program calls `bool()` the other way, through `int(true)`.
+A file is a host object. The file builtins read and write it, and `print`
+shows the word `file`.
 
 ## Names
 

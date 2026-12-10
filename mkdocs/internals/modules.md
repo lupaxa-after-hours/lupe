@@ -31,11 +31,13 @@ a recursive call that crosses a module still counts toward the one limit.
 parsed and walked. A trailing expression is printed. A submission that
 stops mid-statement, with the incomplete flag set by the parser, keeps the
 buffer and prompts with `...`. Any other error is printed and the session
-continues, including the variables and functions already defined.
+continues, including the variables and functions already defined. A file
+opened in one submission stays open for the next submission.
 
 `exit(code)` leaves the session with that status. End of input after a
 finished line ends the session with status 0. End of input while a block
-is still open is a syntax failure and status 3.
+is still open is a syntax failure and status 3. Files still open at the
+end of the session are closed.
 
 </div>
 
